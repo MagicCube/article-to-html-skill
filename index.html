@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MicroVM × AI Sandbox · 短文介绍</title>
+    <style>
+      :root {
+        --paper: #f7f7f5;
+        --paper-edge: #efefea;
+        --ink: #1a1a1a;
+        --ink-soft: #4a4a4a;
+        --ink-faint: #7a7a7a;
+        --rule: #d8d8d2;
+        --rule-soft: #e8e8e2;
+        --accent: #6f9bb8;
+        --accent-soft: #d9e6f0;
+        --accent-faint: #eef4f8;
+        --warn: #b88a4a;
+        --warn-soft: #f5ecdc;
+        --danger: #a05050;
+        --code-bg: #ececea;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { font-size: 16px; }
+
+      body {
+        font-family:
+          ui-serif, "Charter", "Iowan Old Style", "Source Serif Pro", Georgia,
+          "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+        padding: 64px 24px 96px;
+      }
+      .doc { max-width: 840px; margin: 0 auto; }
+
+      .doc-header {
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 28px;
+        margin-bottom: 48px;
+      }
+      .doc-eyebrow {
+        font-family: ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-bottom: 14px;
+      }
+      .doc-title {
+        font-family: ui-serif, Charter, Georgia, "Songti SC", "Source Han Serif SC", serif;
+        font-size: 34px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2;
+      }
+      .doc-subtitle {
+        font-size: 16px; color: var(--ink-soft); margin-top: 10px; font-style: italic;
+      }
+      .doc-meta {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 11px; color: var(--ink-faint); margin-top: 18px;
+        display: flex; gap: 24px; flex-wrap: wrap;
+      }
+
+      .tldr {
+        background: var(--accent-faint);
+        border-left: 2px solid var(--accent);
+        padding: 20px 24px; margin-bottom: 56px; font-size: 15px;
+      }
+      .tldr-label {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+        color: var(--accent); margin-bottom: 8px; font-weight: 600;
+      }
+
+      section { margin-bottom: 52px; }
+      h2 {
+        font-size: 22px; font-weight: 600; letter-spacing: -0.005em;
+        margin-bottom: 18px; padding-bottom: 10px;
+        border-bottom: 1px solid var(--rule);
+      }
+      h2 .num {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 12px; color: var(--ink-faint); font-weight: 500;
+        margin-right: 14px; letter-spacing: 0.05em;
+      }
+      h3 { font-size: 16px; font-weight: 600; margin: 24px 0 10px; }
+      p { margin-bottom: 14px; }
+      a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-soft); }
+      a:hover { border-bottom-color: var(--accent); }
+      code {
+        font-family: ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace;
+        font-size: 13px; background: var(--code-bg);
+        padding: 1px 5px; border-radius: 2px;
+      }
+      ul, ol { margin: 8px 0 16px 22px; }
+      li { margin-bottom: 6px; }
+      strong { font-weight: 600; }
+      em { color: var(--ink-soft); }
+
+      table {
+        width: 100%; border-collapse: collapse;
+        margin: 14px 0 18px; font-size: 14px;
+      }
+      th, td {
+        text-align: left; padding: 10px 12px;
+        border-bottom: 1px solid var(--rule-soft);
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+        font-family: ui-sans-serif, system-ui, "PingFang SC", sans-serif;
+        font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+        color: var(--ink-faint); border-bottom: 1px solid var(--rule);
+      }
+      tbody tr:hover { background: rgba(0,0,0,0.015); }
+      td.num { font-family: ui-monospace, Menlo, "PingFang SC", monospace; font-size: 13px; }
+      td.accent { color: var(--accent); font-weight: 500; }
+
+      .callout {
+        border: 1px solid var(--rule); background: #fff;
+        padding: 16px 18px; margin: 16px 0 20px;
+      }
+      .callout.cite {
+        border-left: 2px solid var(--accent);
+        border-top: none; border-right: none; border-bottom: none;
+        background: var(--accent-faint);
+        padding-left: 22px; font-style: italic;
+      }
+      .callout-label {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+        color: var(--ink-faint); margin-bottom: 8px; font-weight: 600;
+      }
+      .cite-source {
+        font-style: normal; font-size: 12px; color: var(--ink-faint);
+        margin-top: 10px;
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+      }
+
+      figure {
+        margin: 28px 0 32px;
+        border: 1px solid var(--rule); background: #fff;
+      }
+      figure svg { display: block; width: 100%; height: auto; }
+      figcaption {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--ink-faint); padding: 10px 16px;
+        border-top: 1px solid var(--rule-soft);
+        background: var(--paper-edge);
+      }
+      figcaption .fig-num { color: var(--accent); margin-right: 10px; font-weight: 600; }
+
+      footer {
+        margin-top: 72px; padding-top: 24px;
+        border-top: 1px solid var(--rule);
+        font-size: 12px; color: var(--ink-faint);
+      }
+      footer h4 {
+        font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        margin-bottom: 10px; color: var(--ink-soft);
+      }
+      footer ul { list-style: none; margin-left: 0; }
+      footer li { margin-bottom: 4px; }
+
+      .mascot {
+        display: inline-block;
+        width: 8px; height: 8px;
+        background: var(--accent);
+        margin-right: 8px; vertical-align: middle;
+      }
+
+      /* ─── Interactive blocks ─── */
+      .interactive {
+        border: 1px solid var(--rule);
+        background: #fff;
+        margin: 24px 0 28px;
+        padding: 18px 20px 20px;
+      }
+      .interactive-label {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+        color: var(--accent); font-weight: 600;
+        margin-bottom: 14px;
+      }
+      .interactive-controls {
+        display: flex; align-items: center; gap: 14px;
+        margin-bottom: 16px; flex-wrap: wrap;
+      }
+      .interactive-controls label {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--ink-faint); margin: 0;
+      }
+      .interactive-controls input[type="range"] {
+        flex: 1; min-width: 180px; max-width: 360px;
+        accent-color: var(--accent);
+      }
+      .readout {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 13px; color: var(--ink); font-weight: 600;
+        min-width: 40px;
+      }
+      .interactive-summary {
+        display: flex; gap: 28px; flex-wrap: wrap;
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 12px; color: var(--ink-soft);
+        margin-top: 14px; padding-top: 14px;
+        border-top: 1px dashed var(--rule-soft);
+      }
+      .interactive-summary strong {
+        color: var(--ink); font-weight: 600; margin-left: 6px;
+      }
+      .interactive-summary .saved strong { color: var(--accent); }
+
+      /* CVE sandbox */
+      .cve-stage {
+        position: relative;
+        margin: 8px 0 18px;
+      }
+      .cve-host {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+        color: var(--ink-faint); text-align: center;
+        padding: 10px; margin-bottom: 10px;
+        border: 1px solid var(--rule);
+        background: var(--paper-edge);
+        transition: background 0.4s, color 0.4s, border-color 0.4s;
+      }
+      .cve-host.breached {
+        background: #f7dada; color: var(--danger); border-color: var(--danger);
+      }
+      .cve-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .cve-cell {
+        border: 1px solid var(--rule);
+        background: #fff;
+        padding: 14px 12px 12px;
+        position: relative; overflow: hidden;
+        min-height: 140px;
+        transition: background 0.35s, border-color 0.35s;
+      }
+      .cve-cell-label {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+        font-weight: 600; color: var(--ink-faint);
+        margin-bottom: 10px;
+      }
+      .cve-cell-body {
+        position: relative; height: 56px;
+        border: 1px dashed var(--rule);
+        background: var(--accent-faint);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .cve-process {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 11px; color: var(--accent);
+        background: #fff;
+        border: 1px solid var(--accent);
+        padding: 4px 10px;
+        transition: transform 0.6s ease-in, background 0.4s, border-color 0.4s, color 0.4s;
+      }
+      .cve-cell-status {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+        margin-top: 10px;
+        color: #5a8f5a;
+      }
+      .cve-cell-status::before { content: "✓ "; }
+      /* breached state */
+      .cve-cell.breached { background: #fdf2f2; border-color: var(--danger); }
+      .cve-cell.breached .cve-cell-body { border-color: var(--danger); background: #fae5e5; }
+      .cve-cell.breached .cve-process {
+        transform: translate(0, -90px);
+        background: #fae5e5; color: var(--danger); border-color: var(--danger);
+      }
+      .cve-cell.breached .cve-cell-status { color: var(--danger); }
+      .cve-cell.breached .cve-cell-status::before { content: "✗ "; }
+      /* contained pulse */
+      .cve-cell.contained { animation: shake 0.4s ease-in-out; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-2px); }
+        75% { transform: translateX(2px); }
+      }
+      .cve-buttons { display: flex; gap: 10px; margin-top: 4px; }
+      .btn {
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+        padding: 8px 14px;
+        background: #fff; color: var(--ink);
+        border: 1px solid var(--rule);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .btn:hover { background: var(--paper-edge); }
+      .btn.danger {
+        background: var(--danger); color: #fff; border-color: var(--danger);
+      }
+      .btn.danger:hover { background: #8a4444; }
+
+      /* Snapshot calculator bars */
+      .lat-row {
+        display: grid; grid-template-columns: 90px 1fr 90px;
+        gap: 12px; align-items: center;
+        margin: 8px 0;
+        font-family: ui-monospace, Menlo, "PingFang SC", monospace;
+        font-size: 11px;
+      }
+      .lat-row-label { color: var(--ink-soft); letter-spacing: 0.06em; text-transform: uppercase; }
+      .lat-row-value { text-align: right; color: var(--ink); font-weight: 600; }
+      .lat-track {
+        position: relative; height: 22px;
+        background: var(--paper-edge);
+        border: 1px solid var(--rule-soft);
+        overflow: hidden;
+      }
+      .lat-bar {
+        position: absolute; left: 0; top: 0; bottom: 0;
+        transition: width 0.35s ease-out;
+      }
+      .lat-bar.cold { background: #ecdfb8; }
+      .lat-bar.warm-cold { background: #ecdfb8; }
+      .lat-bar.warm-rest { background: #a5c0d8; }
+
+      @media (max-width: 720px) {
+        body { padding: 32px 16px 64px; }
+        .doc-title { font-size: 26px; }
+        .doc-meta { gap: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <article class="doc">
+
+      <header class="doc-header">
+        <div class="doc-eyebrow"><span class="mascot"></span>短文 · Infra Notes</div>
+        <h1 class="doc-title">MicroVM × AI Sandbox</h1>
+        <p class="doc-subtitle">容器太松、VM 太胖 —— microVM 把两端的好处凑齐</p>
+        <div class="doc-meta">
+          <span>STATUS · NOTE</span>
+          <span>DATE · 2026-05-11</span>
+          <span>READ · ~5 MIN</span>
+        </div>
+      </header>
+
+      <div class="tldr">
+        <div class="tldr-label">TL;DR</div>
+        AI agent 跑用户指令、执行任意代码、调用工具 —— 它需要一个能扔进去就跑、跑完就扔的执行环境。容器隔离不够安全、传统 VM 启动太慢。Firecracker 这类 <strong>microVM</strong> 把"VM 级隔离"和"容器级启动"凑到了一起，成了这一两年 AI sandbox 这层基建的事实标准。
+      </div>
+
+      <section>
+        <h2><span class="num">01</span>Agent 为什么需要 sandbox</h2>
+        <p>
+          LLM agent 的能力来自它能"调工具"——读写文件、执行 shell、跑 Python、装包、curl 网页。这些命令是模型动态生成的，谁也不知道下一条会是什么。让 agent 直接跑在主机上，等于把 root 交给一个会幻觉的程序员。
+        </p>
+        <p>所以 agent 必须有自己的隔离环境：</p>
+        <ul>
+          <li><strong>文件系统隔离。</strong>写坏一个文件不能波及别人。</li>
+          <li><strong>网络隔离。</strong>不能横向移动到内网服务。</li>
+          <li><strong>资源限制。</strong>一个死循环不该吃光宿主 CPU。</li>
+          <li><strong>时间隔离。</strong>一次会话一个环境，跑完就销毁。</li>
+        </ul>
+        <p>
+          这套东西过去三十年的名字叫 sandbox。区别只是 —— agent 时代，sandbox 要<strong>快得多、便宜得多、隔得严得多</strong>。
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="num">02</span>容器 vs 传统 VM 的取舍</h2>
+        <p>
+          最直觉的方案是 Docker 容器：启动百毫秒级、镜像生态成熟、CI 里早就用滥了。但容器是<strong>共享内核</strong>的。Linux namespace + cgroup 只挡得住合规程序，挡不住 kernel-level 的逃逸 —— 历年 <code>runc</code> / <code>containerd</code> 都出过 CVE 能让容器内进程拿到宿主机 root。给一个会任意执行代码的 agent 用容器，安全模型上立不住。
+        </p>
+        <p>
+          另一头是完整 VM（QEMU + KVM 全设备模型）。VM 是 hardware-level 隔离，每个 guest 有独立内核，逃逸面小得多。代价是又胖又慢 —— 一个干净的 Ubuntu VM 启动要好几秒、占好几百 MB 内存、设备初始化拖一长串。给 agent 一会话拉一个完整 VM，成本和延迟都打不住。
+        </p>
+
+        <figure>
+          <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg"
+               font-family="ui-monospace, Menlo, monospace" font-size="11">
+            <rect width="760" height="280" fill="#fff"/>
+
+            <!-- Container -->
+            <g>
+              <rect x="60" y="60" width="180" height="180" fill="#f0ede5" stroke="#c0baa0" stroke-width="1.4"/>
+              <text x="70" y="80" fill="#7a6420" font-weight="600" letter-spacing="0.1em" font-size="11">CONTAINER</text>
+              <text x="70" y="100" fill="#7a7a7a" font-style="italic" font-size="10.5">→ 共享内核</text>
+              <line x1="70" y1="170" x2="230" y2="170" stroke="#c0baa0" stroke-dasharray="3 3"/>
+              <text x="70" y="190" fill="#4a4a4a">隔离强度 · 弱</text>
+              <text x="70" y="210" fill="#4a4a4a">启动延迟 · ~100ms</text>
+              <text x="70" y="230" fill="#a05050" font-weight="600">逃逸面：大</text>
+            </g>
+
+            <!-- MicroVM -->
+            <g>
+              <rect x="290" y="60" width="180" height="180" fill="#eef4f8" stroke="#6f9bb8" stroke-width="1.5"/>
+              <text x="300" y="80" fill="#6f9bb8" font-weight="600" letter-spacing="0.1em" font-size="11">MICROVM</text>
+              <text x="300" y="100" fill="#7a7a7a" font-style="italic" font-size="10.5">→ 独立内核 / 极简设备</text>
+              <line x1="300" y1="170" x2="460" y2="170" stroke="#a5c0d8" stroke-dasharray="3 3"/>
+              <text x="300" y="190" fill="#4a4a4a">隔离强度 · 强</text>
+              <text x="300" y="210" fill="#4a4a4a">启动延迟 · ~125ms</text>
+              <text x="300" y="230" fill="#6f9bb8" font-weight="600">两端的好处都拿到</text>
+            </g>
+
+            <!-- Full VM -->
+            <g>
+              <rect x="520" y="60" width="180" height="180" fill="#ecede5" stroke="#6b7560" stroke-width="1.4"/>
+              <text x="530" y="80" fill="#5a5a3a" font-weight="600" letter-spacing="0.1em" font-size="11">FULL VM</text>
+              <text x="530" y="100" fill="#7a7a7a" font-style="italic" font-size="10.5">→ 独立内核 / 全设备</text>
+              <line x1="530" y1="170" x2="690" y2="170" stroke="#c5c5b0" stroke-dasharray="3 3"/>
+              <text x="530" y="190" fill="#4a4a4a">隔离强度 · 强</text>
+              <text x="530" y="210" fill="#4a4a4a">启动延迟 · 数秒</text>
+              <text x="530" y="230" fill="#a05050" font-weight="600">太胖：扛不住高密度</text>
+            </g>
+          </svg>
+          <figcaption><span class="fig-num">FIG 1</span>三种隔离方式 · 安全 / 启动 / 密度的三角取舍</figcaption>
+        </figure>
+
+        <div class="interactive" id="cve-sandbox">
+          <div class="interactive-label">SIMULATE · 一个 kernel CVE 落下来会怎样</div>
+          <div class="cve-stage">
+            <div class="cve-host" id="cve-host">HOST KERNEL</div>
+            <div class="cve-row">
+              <div class="cve-cell" data-cell="container">
+                <div class="cve-cell-label">CONTAINER</div>
+                <div class="cve-cell-body">
+                  <span class="cve-process">agent process</span>
+                </div>
+                <div class="cve-cell-status">contained</div>
+              </div>
+              <div class="cve-cell" data-cell="microvm">
+                <div class="cve-cell-label">MICROVM</div>
+                <div class="cve-cell-body">
+                  <span class="cve-process">agent process</span>
+                </div>
+                <div class="cve-cell-status">contained</div>
+              </div>
+              <div class="cve-cell" data-cell="vm">
+                <div class="cve-cell-label">FULL VM</div>
+                <div class="cve-cell-body">
+                  <span class="cve-process">agent process</span>
+                </div>
+                <div class="cve-cell-status">contained</div>
+              </div>
+            </div>
+          </div>
+          <div class="cve-buttons">
+            <button class="btn danger" id="fire-cve">TRIGGER KERNEL CVE</button>
+            <button class="btn" id="reset-cve">RESET</button>
+          </div>
+          <div class="interactive-summary">
+            <span>共享内核 → kernel CVE 会让<strong>容器</strong>整个失守；microVM / VM 因为各自有独立内核，宿主内核被攻陷也不一定能横向移动到 guest。</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="num">03</span>MicroVM 把两端凑齐</h2>
+        <p>
+          AWS 在 2018 年开源 <strong>Firecracker</strong> 解决的就是这个问题。Firecracker 是一个用 Rust 写的极简 VMM、跑在 KVM 之上，<strong>只支持 virtio 几种最必要的设备</strong>，启动路径被砍到能压在 125ms 量级、单 host 能跑上千个 microVM。它把"VM 级隔离"和"容器级启动"凑成了一对，也成了 Lambda / Fargate 的隐藏底座。
+        </p>
+        <p>Firecracker 在 sandbox 场景额外有两个关键能力：</p>
+        <ul>
+          <li><strong>Snapshot / Restore。</strong>把已经初始化好的 microVM 内存状态存盘，下次直接 restore，启动延迟能压到 ~25ms。一个"热好的 Python 解释器 + 装好的依赖"可以反复唤醒。</li>
+          <li><strong>Jailer。</strong>在 VMM 进程外再套一层 seccomp + chroot，万一 Firecracker 自己有洞也兜得住。</li>
+        </ul>
+        <p>
+          同类还有 Intel 的 Cloud Hypervisor、QEMU 的 <code>microvm</code> machine type、Google 的 gVisor（其实是用户态内核而非 microVM，但解决同一问题）。
+        </p>
+
+        <figure>
+          <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg"
+               font-family="ui-monospace, Menlo, monospace" font-size="11">
+            <rect width="760" height="220" fill="#fff"/>
+
+            <!-- time axis -->
+            <line x1="180" y1="180" x2="720" y2="180" stroke="#7a7a7a"/>
+            <g fill="#7a7a7a" font-size="10">
+              <text x="180" y="200" text-anchor="middle">0ms</text>
+              <text x="288" y="200" text-anchor="middle">50ms</text>
+              <text x="396" y="200" text-anchor="middle">125ms</text>
+              <text x="612" y="200" text-anchor="middle">~1s+</text>
+            </g>
+            <g stroke="#e8e8e2" stroke-width="1" stroke-dasharray="2 4">
+              <line x1="288" y1="40" x2="288" y2="180"/>
+              <line x1="396" y1="40" x2="396" y2="180"/>
+            </g>
+
+            <!-- cold boot -->
+            <text x="160" y="80" text-anchor="end" fill="#7a6420" font-weight="600" font-size="11">冷启动</text>
+            <rect x="180" y="68" width="216" height="22" fill="#ecdfb8" stroke="#b88a4a"/>
+            <text x="288" y="83" text-anchor="middle" fill="#7a6420">kernel + rootfs + init</text>
+
+            <!-- warm restore -->
+            <text x="160" y="140" text-anchor="end" fill="#6f9bb8" font-weight="600" font-size="11">snapshot 唤醒</text>
+            <rect x="180" y="128" width="56" height="22" fill="#a5c0d8" stroke="#6f9bb8"/>
+            <text x="208" y="143" text-anchor="middle" fill="#4a4a4a">~25ms</text>
+
+            <text x="430" y="83" fill="#7a6420" font-size="10">↑ 第一个会话付的成本</text>
+            <text x="300" y="170" fill="#6f9bb8" font-size="10">↑ 之后每次会话都可以从这里起</text>
+          </svg>
+          <figcaption><span class="fig-num">FIG 2</span>Snapshot / Restore · 把首次初始化的成本摊平到一次</figcaption>
+        </figure>
+
+        <div class="interactive" id="snapshot-calc">
+          <div class="interactive-label">EXPLORE · 拖一拖看 snapshot 攒下多少时间</div>
+          <div class="interactive-controls">
+            <label for="n-sessions">每天起 sandbox 次数</label>
+            <input type="range" id="n-sessions" min="1" max="200" value="30" />
+            <span class="readout" id="n-readout">30</span>
+          </div>
+
+          <div class="lat-row">
+            <span class="lat-row-label">Cold</span>
+            <div class="lat-track"><div class="lat-bar cold" id="bar-cold"></div></div>
+            <span class="lat-row-value" id="cold-time">3750ms</span>
+          </div>
+          <div class="lat-row">
+            <span class="lat-row-label">Snapshot</span>
+            <div class="lat-track">
+              <div class="lat-bar warm-cold" id="bar-warm-cold"></div>
+              <div class="lat-bar warm-rest" id="bar-warm-rest"></div>
+            </div>
+            <span class="lat-row-value" id="warm-time">850ms</span>
+          </div>
+
+          <div class="interactive-summary">
+            <span>Cold = N × 125ms<strong id="sum-cold">3750ms</strong></span>
+            <span>Snapshot = 125ms + (N−1) × 25ms<strong id="sum-warm">850ms</strong></span>
+            <span class="saved">省下<strong id="sum-saved">2900ms · 77%</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="num">04</span>落地的产品景观</h2>
+        <p>过去两年涌出来一批 AI sandbox 服务，机制大致分两条路线：</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>产品</th>
+              <th>机制</th>
+              <th>典型启动延迟</th>
+              <th>面向</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>E2B</strong></td>
+              <td>Firecracker microVM</td>
+              <td class="num">~150ms</td>
+              <td>通用 agent runtime</td>
+            </tr>
+            <tr>
+              <td><strong>Fly Sprites</strong></td>
+              <td>Firecracker + NVMe + checkpoint</td>
+              <td class="num">~300ms</td>
+              <td>带状态的会话</td>
+            </tr>
+            <tr>
+              <td><strong>Blaxel</strong></td>
+              <td>microVM + 内存 snapshot</td>
+              <td class="num">~25ms</td>
+              <td>极低延迟 resume</td>
+            </tr>
+            <tr>
+              <td><strong>Modal</strong></td>
+              <td>自研 microVM-like runtime</td>
+              <td class="num">sub-second</td>
+              <td>task / 函数</td>
+            </tr>
+            <tr>
+              <td><strong>Daytona</strong></td>
+              <td>OCI 容器 + FUSE volume</td>
+              <td class="num">~90ms</td>
+              <td>开发环境（容器路线）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          注意一个分歧：Daytona 走的是容器路线，赌注是<em>"对 dev sandbox 而言隔离要求没那么强，速度 + 易用更重要"</em>。其他几家都押 microVM——一是面向更敏感的用户输入（金融、医疗），二是 multi-tenant 场景下，<strong>隔离强度直接关系到能不能给免费用户开通道</strong>。
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="num">05</span>未来折叠点</h2>
+        <p>MicroVM × AI sandbox 接下来两年要折叠的几件事：</p>
+        <ul>
+          <li><strong>Snapshot 格式标准化。</strong>现在每家自己实现 restore，复用面窄。Firecracker 社区在推一个跨 VMM 的 snapshot format，目标是让 image 可以像容器镜像一样流转。</li>
+          <li><strong>Sandbox 内的 GPU。</strong>当 agent 越来越多调本地小模型 / image generation，sandbox 要能开 GPU。GPU passthrough 在 microVM 里仍是个难题。</li>
+          <li><strong>MCP × Sandbox 解耦。</strong>工具协议（MCP）标准化之后，sandbox 不再绑死在某个 agent runtime 里 —— 任意 agent 都能借用任意 sandbox 提供的工具集。</li>
+        </ul>
+
+        <div class="callout cite">
+          MicroVM × AI sandbox 不是某种新发明，而是两条曲线撞在一起的工程后果：模型可以执行任意代码（需求侧），KVM + Rust + 极简设备模型把 VM 启动延迟拉到 100ms 量级（供给侧）。下一次撞曲线，可能是 WASM。
+          <div class="cite-source">— 笔者按</div>
+        </div>
+      </section>
+
+      <footer>
+        <h4>参考</h4>
+        <ul>
+          <li>AWS · <a href="https://firecracker-microvm.github.io/">Firecracker microVM</a></li>
+          <li>Anthropic Engineering · <a href="https://www.anthropic.com/engineering/managed-agents">Managed Agents (Brain / Hands / Session)</a></li>
+          <li>E2B · <a href="https://e2b.dev/">Code Interpreter SDK</a></li>
+          <li>Fly.io · <a href="https://fly.io/docs/reference/sprites/">Sprites (Firecracker snapshots)</a></li>
+        </ul>
+      </footer>
+
+    </article>
+
+    <script>
+      // ─── ① Snapshot vs Cold-boot calculator ───
+      (function () {
+        const COLD_MS = 125;
+        const WARM_MS = 25;
+        const slider = document.getElementById("n-sessions");
+        const nOut   = document.getElementById("n-readout");
+        const coldT  = document.getElementById("cold-time");
+        const warmT  = document.getElementById("warm-time");
+        const sumC   = document.getElementById("sum-cold");
+        const sumW   = document.getElementById("sum-warm");
+        const sumS   = document.getElementById("sum-saved");
+        const barC   = document.getElementById("bar-cold");
+        const barWC  = document.getElementById("bar-warm-cold");
+        const barWR  = document.getElementById("bar-warm-rest");
+        if (!slider) return;
+
+        const fmt = ms => ms >= 1000 ? (ms / 1000).toFixed(2) + "s" : ms + "ms";
+
+        const update = () => {
+          const n = parseInt(slider.value, 10);
+          const cold = n * COLD_MS;
+          const warm = COLD_MS + (n - 1) * WARM_MS;
+          const saved = cold - warm;
+          const pct = cold > 0 ? Math.round((saved / cold) * 100) : 0;
+
+          nOut.textContent = n;
+          coldT.textContent = fmt(cold);
+          warmT.textContent = fmt(warm);
+          sumC.textContent = fmt(cold);
+          sumW.textContent = fmt(warm);
+          sumS.textContent = fmt(saved) + " · " + pct + "%";
+
+          // bars are scaled relative to cold (always 100%)
+          barC.style.width = "100%";
+          const warmColdPct = (COLD_MS / cold) * 100;
+          const warmRestPct = ((warm - COLD_MS) / cold) * 100;
+          barWC.style.width = warmColdPct + "%";
+          barWR.style.left = warmColdPct + "%";
+          barWR.style.width = warmRestPct + "%";
+        };
+
+        slider.addEventListener("input", update);
+        update();
+      })();
+
+      // ─── ④ CVE sandbox simulation ───
+      (function () {
+        const fire = document.getElementById("fire-cve");
+        const reset = document.getElementById("reset-cve");
+        const host = document.getElementById("cve-host");
+        if (!fire) return;
+
+        const cells = {
+          container: document.querySelector('.cve-cell[data-cell="container"]'),
+          microvm:   document.querySelector('.cve-cell[data-cell="microvm"]'),
+          vm:        document.querySelector('.cve-cell[data-cell="vm"]')
+        };
+        const statusEl = c => c.querySelector(".cve-cell-status");
+
+        fire.addEventListener("click", () => {
+          // host turns red the moment CVE drops
+          host.classList.add("breached");
+          host.textContent = "HOST KERNEL · CVE-2026-XXXX exploited";
+
+          // container: escapes (shared kernel)
+          cells.container.classList.add("breached");
+          statusEl(cells.container).textContent = "escaped to host";
+
+          // microVM and VM: contained (own kernel)
+          cells.microvm.classList.add("contained");
+          statusEl(cells.microvm).textContent = "contained · own kernel";
+          cells.vm.classList.add("contained");
+          statusEl(cells.vm).textContent = "contained · own kernel";
+
+          // remove the shake class after animation so we can replay
+          setTimeout(() => {
+            cells.microvm.classList.remove("contained");
+            cells.vm.classList.remove("contained");
+          }, 500);
+        });
+
+        reset.addEventListener("click", () => {
+          host.classList.remove("breached");
+          host.textContent = "HOST KERNEL";
+          Object.values(cells).forEach(c => {
+            c.classList.remove("breached", "contained");
+            statusEl(c).textContent = "contained";
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
